@@ -1,0 +1,498 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "./styles/landing.css";
+
+@theme inline {
+  --color-bg: #060608;
+  --color-panel: #0c0c0f;
+  --color-fg: #f5f5f7;
+  --color-muted: #86868b;
+  --color-accent: #e8e8ed;
+  --color-accent2: #a8a8b3;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ─── Base ─── */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: #060608;
+    color: #f5f5f7;
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: #e8e8ed;
+    color: #060608;
+  }
+}
+
+html.motion-paused *,
+html.motion-paused *::before,
+html.motion-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* ─── Noise grain (static — no full-screen animation) ─── */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.032;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/></svg>");
+  background-size: 128px 128px;
+  contain: strict;
+}
+html[data-perf="high"] .grain {
+  animation: grain-drift 8s ease-in-out infinite alternate;
+}
+@keyframes grain-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-2%, -3%, 0);
+  }
+}
+
+/* ─── Glass variants (backdrop blur only on high tier) ─── */
+.glass {
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+html[data-perf="high"] .glass {
+  backdrop-filter: blur(14px) saturate(1.35);
+}
+@keyframes g-shift {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* ─── Hero ambient GIF background ─── */
+.hero-ambient {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  overflow: hidden;
+  background: radial-gradient(ellipse 75% 60% at 50% 45%, #1a1530 0%, #0a0a14 45%, #060608 80%);
+  contain: strict;
+  isolation: isolate;
+}
+.hero-ambient-gif {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  opacity: 0.95;
+  filter: saturate(0.95) contrast(1.02);
+  transform: translateZ(0);
+}
+.hero-ambient-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(6, 6, 8, 0.6) 0%,
+      rgba(6, 6, 8, 0.1) 32%,
+      rgba(6, 6, 8, 0.15) 58%,
+      rgba(6, 6, 8, 0.92) 88%,
+      #060608 100%
+    ),
+    radial-gradient(
+      ellipse 95% 75% at 50% 50%,
+      transparent 0%,
+      rgba(6, 6, 8, 0.2) 50%,
+      rgba(6, 6, 8, 0.95) 100%
+    );
+}
+.hero-ambient-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 140px 50px rgba(6, 6, 8, 0.7);
+}
+.hero-ambient--static .hero-ambient-static-burst {
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(ellipse 45% 40% at 50% 42%, rgba(255, 255, 255, 0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 55% at 50% 45%, rgba(49, 39, 64, 0.5) 0%, transparent 62%),
+    radial-gradient(ellipse 90% 70% at 50% 60%, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+  filter: blur(2px);
+  opacity: 0.9;
+}
+
+/* ─── Parallax (high tier only) ─── */
+html[data-perf="high"] .p-s {
+  transform: translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -14px), 0);
+  transition: transform 1.2s cubic-bezier(0.18, 0, 0, 1);
+}
+html[data-perf="high"] .p-m {
+  transform: translate3d(calc(var(--px, 0) * -28px), calc(var(--py, 0) * -20px), 0);
+  transition: transform 0.8s cubic-bezier(0.18, 0, 0, 1);
+}
+html[data-perf="high"] .p-f {
+  transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -6px), 0);
+  transition: transform 1.6s cubic-bezier(0.18, 0, 0, 1);
+}
+
+/* ─── Marquee ─── */
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-wrap {
+  overflow: hidden;
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+.marquee-track {
+  display: inline-flex;
+  animation: ticker 32s linear infinite;
+}
+html[data-perf="high"] .marquee-track {
+  will-change: transform;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  padding-right: 48px;
+}
+
+/* ─── Word/line reveal ─── */
+.clip-line {
+  overflow: hidden;
+  line-height: 1.05;
+}
+@keyframes line-up {
+  from {
+    transform: translateY(102%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.clip-line .inner {
+  display: block;
+  animation: line-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ─── Service rows ─── */
+.svc-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 28px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  cursor: default;
+  transition: padding 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+.svc-row:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.svc-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: -100%;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
+  transition: left 0.6s ease;
+}
+.svc-row:hover::before {
+  left: 100%;
+}
+.svc-num {
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: rgba(240, 244, 255, 0.28);
+  transition: color 0.25s ease;
+  min-width: 36px;
+  margin-top: 4px;
+}
+.svc-title {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #f0f4ff;
+  transition: color 0.3s ease;
+  line-height: 1;
+}
+.svc-row:hover .svc-num {
+  color: #f5f5f7;
+}
+.svc-row:hover .svc-title {
+  color: #f5f5f7;
+}
+.svc-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(240, 244, 255, 0.4);
+  font-size: 16px;
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.svc-row:hover .svc-arrow {
+  transform: rotate(-45deg);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #f5f5f7;
+}
+.svc-desc {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-height 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s ease;
+  font-size: 13px;
+  color: rgba(240, 244, 255, 0.55);
+  line-height: 1.7;
+  margin-top: 0;
+}
+.svc-row:hover .svc-desc {
+  max-height: 80px;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+/* ─── Pricing card ─── */
+.price-card {
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s ease;
+}
+.price-card:hover {
+  transform: translateY(-6px);
+}
+
+/* ─── Floating data pill ─── */
+@keyframes flt-a {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(-0.5deg);
+  }
+}
+@keyframes flt-b {
+  0%,
+  100% {
+    transform: translateY(0) rotate(1deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(0.5deg);
+  }
+}
+@keyframes flt-c {
+  0%,
+  100% {
+    transform: translateY(-6px) rotate(0.5deg);
+  }
+  50% {
+    transform: translateY(6px) rotate(-0.5deg);
+  }
+}
+.flt-a {
+  animation: flt-a 6s ease-in-out infinite;
+}
+.flt-b {
+  animation: flt-b 8s ease-in-out infinite;
+}
+.flt-c {
+  animation: flt-c 7s ease-in-out infinite;
+}
+
+/* ─── Beacon ─── */
+@keyframes beacon {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  75%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.beacon-ring {
+  animation: beacon 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* ─── Divider line ─── */
+.rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.09) 20%,
+    rgba(255, 255, 255, 0.09) 80%,
+    transparent
+  );
+}
+
+/* ─── Reveal on scroll ─── */
+.rv {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rv.vis {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── Entry animation ─── */
+@keyframes entry {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.en {
+  opacity: 0;
+  animation: entry 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ─── Mobile menu ─── */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.mob-menu {
+  animation: menu-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ─── Subtle refraction ring ─── */
+.refract-ring {
+  position: relative;
+}
+.refract-ring::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, #f5f5f7, #d4af37, #f5f5f7);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.refract-ring:hover::before {
+  opacity: 1;
+}
+
+/* ─── Section paint containment ─── */
+.section-paint {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
+/* ─── Soft glow (no filter blur on medium/low) ─── */
+.soft-glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(49, 39, 64, 0.12) 0%, transparent 68%);
+}
+html[data-perf="high"] .soft-glow {
+  filter: blur(48px);
+}
+html[data-perf="medium"] .soft-glow {
+  filter: blur(28px);
+  opacity: 0.85;
+}
+
+/* ─── Reduced motion / low tier ─── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .grain {
+    display: none;
+  }
+}
+html[data-perf="low"] .g-text {
+  animation: none;
+  background-position: 0 center;
+}
+html[data-perf="low"] .beacon-ring {
+  animation: none;
+  opacity: 0.5;
+}
+html[data-perf="low"] .flt-a,
+html[data-perf="low"] .flt-b,
+html[data-perf="low"] .flt-c {
+  animation: none;
+}
+html[data-perf="medium"] .g-text {
+  animation-duration: 8s;
+}
+
+html[data-perf="low"] .project-preview-img {
+  transition: none !important;
+  transform: none !important;
+}
