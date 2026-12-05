@@ -2,7 +2,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import { serve } from "srvx/node";
-import app from "./dist/server/server.js";
+import app from "./dist/server/index.js";
 
 const clientDir = join(process.cwd(), "dist", "client") + sep;
 const mimeTypes = {

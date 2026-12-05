@@ -13,6 +13,7 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
+    "start": "node server.mjs",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
     "lint": "eslint .",
@@ -26,6 +27,7 @@
     "@tanstack/router-plugin": "^1.168.11",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "srvx": "^0.11.16",
     "tailwindcss": "^4.3.0",
     "vite-tsconfig-paths": "^6.1.1"
   },
